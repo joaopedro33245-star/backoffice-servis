@@ -233,7 +233,7 @@ function renderTorresTable() {
       <option value="monitoramento" ${tp==='monitoramento'?'selected':''}>Só Monitoramento</option>
     </select>
     <select class="filter-select" data-filter="grat" onchange="torresRender()">
-      <option value="">Gratificação / Checklist</option>
+      <option value="">Todos (Gratificação / Checklist)</option>
       <option value="vencendo" ${gr==='vencendo'?'selected':''}>Vencendo em 30 dias</option>
       <option value="vencidas" ${gr==='vencidas'?'selected':''}>Gratificação vencida</option>
       <option value="semdata" ${gr==='semdata'?'selected':''}>Sem data de término</option>
