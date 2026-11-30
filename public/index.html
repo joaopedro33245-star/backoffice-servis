@@ -78,6 +78,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V10l8-7 8 7v11"/><path d="M9 21v-6h6v6"/></svg>
         <span>Torres</span><span class="nav-badge" id="badge-torres"></span>
       </div>
+        <div class="nav-item" data-section="pendencias" onclick="showSection('pendencias')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+        <span>Pendências</span><span class="nav-badge" id="badge-pendencias"></span>
+      </div>
         <div class="nav-item" data-section="clientes" onclick="showSection('clientes')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
         <span>Clientes IA</span>
@@ -227,6 +231,20 @@
       <div class="chart-grid" style="margin-bottom:22px" id="torres-charts"></div>
       <div class="filters" id="torres-filters"></div>
       <div class="card"><div class="card-body"><div class="table-wrap" style="max-height:58vh;overflow-y:auto" id="torres-table-wrap"></div></div></div>
+    </div>
+
+    <!-- ===== RELATÓRIO DE PENDÊNCIAS ===== -->
+    <div class="section" id="sec-pendencias">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+        <div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-outline" onclick="imprimirPendencias()">🖨 Gerar PDF / Imprimir</button>
+          <button class="btn btn-accent" onclick="openPendModal()">+ Nova pendência</button>
+        </div>
+      </div>
+      <div class="kpi-grid-dash" style="grid-template-columns:repeat(4,1fr)" id="pend-kpis"></div>
+      <div class="filters" id="pend-filters" style="margin-top:4px"></div>
+      <div id="pend-lista"></div>
     </div>
 
     <!-- ===== CLIENTES IA ===== -->
@@ -1240,10 +1258,74 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="pend-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="pend-modal-title">Nova pendência</h3>
+      <button class="modal-close" onclick="closePendModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group">
+          <label class="form-label">Filial *</label>
+          <select class="form-input" id="pend-filial"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cliente / Torre</label>
+          <input class="form-input" id="pend-cliente" placeholder="Nome do cliente ou torre" list="pend-clientes-datalist">
+          <datalist id="pend-clientes-datalist"></datalist>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group">
+          <label class="form-label">Responsável</label>
+          <input class="form-input" id="pend-responsavel" placeholder="Quem deve resolver">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prazo</label>
+          <input class="form-input" id="pend-prazo" type="date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descrição da pendência *</label>
+        <textarea class="form-input" id="pend-descricao" rows="3" placeholder="O que está faltando / o que precisa ser feito"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-input" id="pend-status">
+            <option value="aberto">Aberto</option>
+            <option value="resolvido">Resolvido</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Código do cliente (opcional)</label>
+          <input class="form-input" id="pend-codigo" placeholder="Ex: conta Sigma">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fotos / evidências</label>
+        <input class="form-input" id="pend-fotos-input" type="file" accept="image/*" multiple onchange="pendPreviewFotos(event)">
+        <div id="pend-fotos-preview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observação (opcional)</label>
+        <input class="form-input" id="pend-obs" placeholder="Observação adicional">
+      </div>
+      <input type="hidden" id="pend-edit-id" value="">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closePendModal()">Cancelar</button>
+      <button class="btn btn-accent" id="pend-save-btn" onclick="savePend()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <script src="core.js"></script>
 <script src="dashboard.js"></script>
 <script src="fornecedores.js"></script>
 <script src="torres.js"></script>
+<script src="pendencias.js"></script>
 <script src="clientes-ia.js"></script>
 <script src="armarios.js"></script>
 <script src="demandas.js"></script>
