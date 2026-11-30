@@ -3,7 +3,7 @@ const DEFAULT_SB_URL = 'https://fxmdsumcqukxuzooiiju.supabase.co';
 const DEFAULT_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4bWRzdW1jcXVreHV6b29paWp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM0MTcyNjAsImV4cCI6MjA4ODk5MzI2MH0.qEKKHqvJAt_5Bsk9V5uBI1eN27eWu1wiFhHoFbpI2lo';
 let sb = null;
 let lastLoadAt = 0;
-let DATA = { fornecedores: [], torres: [], iaFilial: [], iaProvedor: [], armResumo: [], armDetail: [], boletos: [], iaDetail: [], fornHistorico: [], demandas: [], condominios: [], checklists: [], seguros: [], cidadesFilial: [] };
+let DATA = { fornecedores: [], torres: [], iaFilial: [], iaProvedor: [], armResumo: [], armDetail: [], boletos: [], iaDetail: [], fornHistorico: [], demandas: [], condominios: [], checklists: [], seguros: [], cidadesFilial: [], pendencias: [] };
 
 function getConfig() {
   try {
@@ -67,13 +67,14 @@ const TABLE_KEYS = {
   armarios_resumo:'armResumo', armarios_detail:'armDetail', boletos:'boletos', clientes_ia_detail:'iaDetail',
   fornecedores_historico:'fornHistorico', demandas_equipe:'demandas', dem_tasks:'demTasks', condominios_portaria:'condominios',
   checklist_portaria:'checklists', solicitacoes_seguro:'seguros', cidades_filial:'cidadesFilial',
-  solicitacoes_vigilante:'vigilantes',
+  solicitacoes_vigilante:'vigilantes', torres_pendencias:'pendencias',
 };
 // o que cada aba precisa para montar a tela
 const SECTION_TABLES = {
   dashboard:    ['fornecedores','torres','clientes_ia_filial','armarios_resumo','dem_tasks','checklist_portaria','condominios_portaria','solicitacoes_seguro'],
   fornecedores: ['fornecedores','boletos','fornecedores_historico'],
   torres:       ['torres','cidades_filial','clientes_ia_filial','armarios_resumo'],
+  pendencias:   ['torres_pendencias'],
   clientes:     ['clientes_ia_detail','clientes_ia_filial','clientes_ia_provedor'],
   armarios:     ['armarios_resumo','armarios_detail'],
   demandas:     ['demandas_equipe'],
@@ -85,6 +86,7 @@ const SECTION_RENDER = {
   dashboard: () => renderDashboard(), fornecedores: () => renderFornSection(), torres: () => renderTorres(),
   clientes: () => renderIA(), armarios: () => renderArmarios(), demandas: () => renderDemandas(),
   checklist: () => renderChecklist(), seguros: () => { renderSeguros(); renderVigilantes(); }, config: () => {},
+  pendencias: () => renderPendencias(),
 };
 const loadedTables = new Set();   // tabelas já em memória
 const dirtySections = new Set(Object.keys(SECTION_TABLES)); // abas que precisam ser redesenhadas
@@ -256,6 +258,7 @@ const titles = {
   dashboard: ['Dashboard','Visao geral'],
   fornecedores: ['Fornecedores','Softwares, links e servicos de TI'],
   torres: ['Torres','Acompanhamento de torres Servis'],
+  pendencias: ['Relatório de Pendências','Registro de pendências por filial com evidência'],
   clientes: ['Clientes IA','Bonificação e inteligência artificial'],
   armarios: ['Armários','Controle de armários por filial'],
   demandas: ['Demandas','Acompanhamento de demandas da equipe'],
@@ -282,6 +285,8 @@ function updateNavBadges() {
   set('badge-armarios', loadedTables.has('armarios_resumo') ? String((DATA.armResumo || []).reduce((s, d) => s + Number(d.cadastrados || 0), 0)) : '');
   const pend = (DATA.seguros || []).filter(s => s.status === 'Pendente').length;
   set('badge-seguros', pend ? String(pend) : '', pend > 0);
+  const pendAb = loadedTables.has('torres_pendencias') ? (DATA.pendencias || []).filter(p => (p.status || 'aberto') === 'aberto').length : 0;
+  set('badge-pendencias', pendAb ? String(pendAb) : '', pendAb > 0);
 }
 function showSection(id, fromHash) {
   if (id === 'demandas') { location.href = 'demandas.html'; return Promise.resolve(); }
@@ -518,7 +523,7 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== TEMPO REAL (Supabase Realtime) =====
-const RT_TABLES = ['dem_tasks','fornecedores','torres','clientes_ia_filial','clientes_ia_provedor','armarios_resumo','armarios_detail','boletos','clientes_ia_detail','fornecedores_historico','demandas_equipe','condominios_portaria','checklist_portaria','solicitacoes_seguro','solicitacoes_vigilante','cidades_filial'];
+const RT_TABLES = ['dem_tasks','fornecedores','torres','clientes_ia_filial','clientes_ia_provedor','armarios_resumo','armarios_detail','boletos','clientes_ia_detail','fornecedores_historico','demandas_equipe','condominios_portaria','checklist_portaria','solicitacoes_seguro','solicitacoes_vigilante','cidades_filial','torres_pendencias'];
 let rtChannel = null, rtTimer = null, rtBusy = false;
 function startRealtime() {
   if (!sb || typeof sb.channel !== 'function') return;
