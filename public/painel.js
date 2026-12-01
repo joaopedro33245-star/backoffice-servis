@@ -211,6 +211,7 @@
     if (chip) chip.innerHTML = regra ? `<span class="kf-chip">${esc(regra.l)} · ${vis}<button onclick="Painel.filtrar('${k}',null)" aria-label="Limpar filtro">✕</button></span>` : '';
     const ks = $(cfg.kpis);
     if (ks) [...ks.children].forEach((c, j) => c.classList.toggle('kpi-on', j === i));
+    if (k === 'torres') { const nv = regra ? regra.l : ''; if (window.TOR_PAINEL_FILTRO !== nv) { window.TOR_PAINEL_FILTRO = nv; if (typeof renderTorresDetalhe === 'function') renderTorresDetalhe(); } }
   }
   function filtrar(k, i) {
     KF[k] = (i == null || KF[k] === i || !ENT[k].cards[i]) ? null : i;
