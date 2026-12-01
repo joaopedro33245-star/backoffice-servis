@@ -76,8 +76,8 @@
   }
 
   // =================== 2. QUADRO DE TORRES ===================
-  const ORDEM_T = ['EM AUTORIZAÇÃO', 'AUTORIZADA', 'INSTALADA', 'AVALIAR/AGUARDAR', 'SEGUNDO PLANO', 'NÃO AUTORIZADA'];
-  const COR_T = { 'EM AUTORIZAÇÃO': 'var(--warning)', 'AUTORIZADA': 'var(--blue)', 'INSTALADA': 'var(--accent)', 'NÃO AUTORIZADA': 'var(--danger)' };
+  const ORDEM_T = ['EM AUTORIZAÇÃO', 'A INSTALAR', 'INSTALADA', 'AVALIAR/AGUARDAR', 'SEGUNDO PLANO', 'NÃO AUTORIZADA'];
+  const COR_T = { 'EM AUTORIZAÇÃO': 'var(--warning)', 'A INSTALAR': 'var(--blue)', 'INSTALADA': 'var(--accent)', 'NÃO AUTORIZADA': 'var(--danger)' };
   function torresView(v) { gravar('bo_torres_view', v); quadroTorres(); }
   function quadroTorres() {
     const wrap = $('torres-table-wrap'); if (!wrap) return;
