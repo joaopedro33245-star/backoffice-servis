@@ -1,5 +1,6 @@
 // ===== ARMARIOS =====
 let currentArmTab = 'geral';
+let armCobrancaFiltro = '';
 function showArmTab(btn, tab) {
   document.querySelectorAll('#sec-armarios .tab-pill').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
@@ -199,6 +200,8 @@ function renderArmDetail() {
     if (currentArmTab === 'meulocker' && (d.fornecedor||'').toUpperCase() !== 'MEU LOCKER' && (d.fornecedor||'').toUpperCase() !== 'MEU LOKER') return false;
     if (filial && d.filial !== filial) return false;
     if (status && d.status !== status) return false;
+    if (armCobrancaFiltro === 'sim' && !d.cobrando) return false;
+    if (armCobrancaFiltro === 'nao' && d.cobrando) return false;
     if (armSearchVal) {
       const s = armSearchVal.toLowerCase();
       if (!(d.condominio||'').toLowerCase().includes(s) && !(d.endereco||'').toLowerCase().includes(s)) return false;
@@ -220,6 +223,11 @@ function renderArmDetail() {
       <option value="Ativo" ${status==='Ativo'?'selected':''}>Ativo</option>
       <option value="Inativo" ${status==='Inativo'?'selected':''}>Inativo</option>
     </select>
+    <select class="filter-select" data-filter="cobranca" onchange="armCobrancaFiltro=this.value;renderArmDetail()">
+      <option value="">Cobrança: todas</option>
+      <option value="sim" ${armCobrancaFiltro==='sim'?'selected':''}>Já cobrando</option>
+      <option value="nao" ${armCobrancaFiltro==='nao'?'selected':''}>Sem cobrança</option>
+    </select>
     <div style="flex:1"></div>
     <div style="font-size:12px;color:var(--text-muted)">${filtered.length} armários — ${tabLabel}</div>`;
   if (_foco) { const _el = document.querySelector('#arm-filters [data-filter="' + _foco.f + '"]'); if (_el) { _el.focus(); try { if (_foco.s != null) _el.setSelectionRange(_foco.s, _foco.s); } catch (e) {} } }
@@ -227,10 +235,10 @@ function renderArmDetail() {
   document.getElementById('arm-detail-card').innerHTML = `
     <div class="card-header"><div class="card-title">Detalhamento de Armários — ${tabLabel}</div></div>
     <div class="card-body"><div class="table-wrap" style="max-height:50vh;overflow-y:auto">
-      <table><thead><tr><th>Condomínio</th><th>Endereço</th><th>Filial</th><th>Fornecedor</th><th style="text-align:center">Portas</th><th>Status</th><th>Grat.</th><th style="text-align:right">Vl. Gestão</th><th style="text-align:right">Vl. Locação</th><th style="text-align:right">Custo Forn.</th><th style="text-align:right">Vl. Cliente</th><th style="text-align:right">Margem</th><th>Obs.</th><th>Ações</th></tr></thead>
+      <table><thead><tr><th>Condomínio</th><th>Endereço</th><th>Filial</th><th>Fornecedor</th><th style="text-align:center">Portas</th><th>Status</th><th>Cobrança</th><th>Grat.</th><th style="text-align:right">Vl. Gestão</th><th style="text-align:right">Vl. Locação</th><th style="text-align:right">Custo Forn.</th><th style="text-align:right">Vl. Cliente</th><th style="text-align:right">Margem</th><th>Obs.</th><th>Ações</th></tr></thead>
       <tbody>${filtered.map(d=>{
         const m = Number(d.margem || (Number(d.valor_cli||0) - Number(d.custo_forn||0)));
-        return `<tr><td>${d.condominio||''}</td><td style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(d.endereco||'').replace(/"/g,'&quot;')}">${d.endereco||'—'}</td><td>${d.filial||''}</td><td>${d.fornecedor||''}</td><td style="text-align:center">${d.portas||0}</td><td><span class="badge ${d.status==='Ativo'?'badge-success':'badge-neutral'}">${d.status||''}</span></td><td><span class="badge ${d.gratificacao==='Sim'?'badge-success':'badge-neutral'}">${d.gratificacao||'Não'}</span></td><td style="text-align:right;font-variant-numeric:tabular-nums">${fmtVal(d.custo_gestao||0)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${fmtVal(d.custo_locacao||0)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${fmtVal(d.custo_forn||0)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${d.valor_cli?fmtVal(d.valor_cli):'—'}</td><td style="text-align:right;font-variant-numeric:tabular-nums" class="${m>=0?'val-pos':'val-neg'}">${fmtVal(m)}<div style="font-size:11px;color:var(--text-muted);font-weight:400">${Number(d.valor_cli||0) ? Math.round(m / Number(d.valor_cli) * 100) + '%' : (d.gratificacao === 'Sim' ? 'cortesia' : '—')}</div></td><td style="font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(d.observacoes||'').replace(/"/g,'&quot;')}">${d.observacoes||'—'}</td><td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="editArmDetail(${d.id})" style="margin-right:4px">Editar</button><button class="btn btn-outline btn-sm" onclick="deleteArmDetail(${d.id})" style="color:var(--danger)">Excluir</button></td></tr>`;
+        return `<tr><td>${d.condominio||''}</td><td style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(d.endereco||'').replace(/"/g,'&quot;')}">${d.endereco||'—'}</td><td>${d.filial||''}</td><td>${d.fornecedor||''}</td><td style="text-align:center">${d.portas||0}</td><td><span class="badge ${d.status==='Ativo'?'badge-success':'badge-neutral'}">${d.status||''}</span></td><td><span class="badge" style="cursor:pointer;border:none;background:${d.cobrando?'rgba(34,197,94,0.16)':'rgba(245,158,11,0.18)'};color:${d.cobrando?'#16a34a':'#b45309'}" onclick="toggleCobranca(${d.id})" title="Clique para alternar">${d.cobrando?'✓ Cobrando':'Sem cobrança'}</span></td><td><span class="badge ${d.gratificacao==='Sim'?'badge-success':'badge-neutral'}">${d.gratificacao||'Não'}</span></td><td style="text-align:right;font-variant-numeric:tabular-nums">${fmtVal(d.custo_gestao||0)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${fmtVal(d.custo_locacao||0)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${fmtVal(d.custo_forn||0)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${d.valor_cli?fmtVal(d.valor_cli):'—'}</td><td style="text-align:right;font-variant-numeric:tabular-nums" class="${m>=0?'val-pos':'val-neg'}">${fmtVal(m)}<div style="font-size:11px;color:var(--text-muted);font-weight:400">${Number(d.valor_cli||0) ? Math.round(m / Number(d.valor_cli) * 100) + '%' : (d.gratificacao === 'Sim' ? 'cortesia' : '—')}</div></td><td style="font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(d.observacoes||'').replace(/"/g,'&quot;')}">${d.observacoes||'—'}</td><td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="editArmDetail(${d.id})" style="margin-right:4px">Editar</button><button class="btn btn-outline btn-sm" onclick="deleteArmDetail(${d.id})" style="color:var(--danger)">Excluir</button></td></tr>`;
       }).join('')}</tbody></table>
     </div></div>`;
 }
@@ -303,6 +311,16 @@ async function deleteArmDetail(id) {
   if (error) { showToast('Erro: ' + error.message, true); return; }
   showToast('Armario excluido');
   await refreshData();
+}
+
+async function toggleCobranca(id) {
+  const d = DATA.armDetail.find(r => r.id === id);
+  if (!d || !sb) return;
+  const novo = !d.cobrando;
+  d.cobrando = novo;
+  renderArmDetail();
+  const { error } = await sb.from('armarios_detail').update({ cobrando: novo }).eq('id', id);
+  if (error) { d.cobrando = !novo; renderArmDetail(); showToast('Erro ao salvar cobranca', true); } else { showToast(novo ? 'Fornecedor marcado como COBRANDO' : 'Marcado como SEM cobranca'); }
 }
 
 async function saveArmario() {
