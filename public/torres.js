@@ -3,7 +3,7 @@ function renderTorres() {
   const T = DATA.torres;
   const somaQtd = lista => lista.reduce((s, d) => s + qtdTorres(d), 0);
   const instaladas = somaQtd(T.filter(d => d.status==='INSTALADA'));
-  const autorizadas = somaQtd(T.filter(d => d.status==='AUTORIZADA'));
+  const autorizadas = somaQtd(T.filter(d => d.status==='A INSTALAR'));
   const emAut = somaQtd(T.filter(d => d.status==='EM AUTORIZAÇÃO'));
   const totalTorres = somaQtd(T);
   const totalPago = T.reduce((s,d) => s + Number(d.pago_forn), 0);
@@ -12,7 +12,7 @@ function renderTorres() {
   document.getElementById('torres-kpis').innerHTML = `
     <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--blue)"></div><div class="kpi-card-icon" style="background:var(--blue-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M4 21V10l8-7 8 7v11"/><path d="M9 21v-6h6v6"/></svg></div><div class="kpi-label">Total Torres</div><div class="kpi-value blue">${totalTorres}</div>${totalTorres !== T.length ? `<div class="kpi-sub">${T.length} clientes</div>` : ''}</div>
     <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--accent)"></div><div class="kpi-card-icon" style="background:var(--accent-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="kpi-label">Instaladas</div><div class="kpi-value accent">${instaladas}</div><div class="kpi-sub"><span class="kpi-tag kpi-tag-up">${totalCam} cameras</span></div></div>
-    <div class="kpi-card"><div class="kpi-card-stripe" style="background:#2a78d6"></div><div class="kpi-card-icon" style="background:rgba(42,120,214,0.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#2a78d6" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="kpi-label">Autorizadas</div><div class="kpi-value blue">${autorizadas}</div><div class="kpi-sub">aguardando instalacao</div></div>
+    <div class="kpi-card"><div class="kpi-card-stripe" style="background:#2a78d6"></div><div class="kpi-card-icon" style="background:rgba(42,120,214,0.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#2a78d6" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="kpi-label">A Instalar</div><div class="kpi-value blue">${autorizadas}</div><div class="kpi-sub">aguardando instalacao</div></div>
     <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--warning)"></div><div class="kpi-card-icon" style="background:var(--warning-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><path d="M12 2l10 18H2z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="16" r="0.5"/></svg></div><div class="kpi-label">Em Autorizacao</div><div class="kpi-value warning">${emAut}</div></div>
     <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--accent)"></div><div class="kpi-card-icon" style="background:var(--accent-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="kpi-label">Resultado mensal</div><div class="kpi-value ${(() => { const l = T.reduce((a, d) => a + custosTorre(d).lucro, 0); return l >= 0 ? 'accent' : 'danger'; })()}">${(() => { const l = T.reduce((a, d) => a + custosTorre(d).lucro, 0); return (l < 0 ? '−' : '') + fmtVal(Math.abs(l)); })()}</div><div class="kpi-sub">receita − fornecedores</div></div>`;
 
@@ -216,7 +216,7 @@ function renderTorresTable() {
     <select class="filter-select" data-filter="status" onchange="torresRender()">
       <option value="">Todos os Status</option>
       <option value="INSTALADA" ${st==='INSTALADA'?'selected':''}>Instalada</option>
-      <option value="AUTORIZADA" ${st==='AUTORIZADA'?'selected':''}>Autorizada</option>
+      <option value="A INSTALAR" ${st==='A INSTALAR'?'selected':''}>A instalar</option>
       <option value="EM AUTORIZAÇÃO" ${st==='EM AUTORIZAÇÃO'?'selected':''}>Em Autorizacao</option>
       <option value="NÃO AUTORIZADA" ${st==='NÃO AUTORIZADA'?'selected':''}>Nao Autorizada</option>
       <option value="SEGUNDO PLANO" ${st==='SEGUNDO PLANO'?'selected':''}>Segundo Plano</option>
@@ -250,7 +250,7 @@ function renderTorresTable() {
   document.getElementById('torres-table-wrap').innerHTML = `
     <table><thead><tr><th>Cliente</th><th>Cidade</th><th>Status</th><th>Modelo</th><th>Fornecedores</th><th style="text-align:right">Câmeras</th><th style="text-align:right">Pago Forn.</th><th style="text-align:right">Custo total</th><th style="text-align:right">Cobrado</th><th style="text-align:right">Margem</th><th style="text-align:center">Situação</th><th>Fim Gratif.</th><th style="text-align:center">Checklist</th><th>Responsável</th><th>Ações</th></tr></thead>
     <tbody>${filtered.map(d => {
-      const stBadge = d.status==='INSTALADA'?'badge-success':d.status==='AUTORIZADA'?'badge-blue':d.status==='EM AUTORIZAÇÃO'?'badge-warning':d.status==='NÃO AUTORIZADA'?'badge-danger':'badge-neutral';
+      const stBadge = d.status==='INSTALADA'?'badge-success':d.status==='A INSTALAR'?'badge-blue':d.status==='EM AUTORIZAÇÃO'?'badge-warning':d.status==='NÃO AUTORIZADA'?'badge-danger':'badge-neutral';
       const dias = diasAte(d.data_fim_gratificacao);
       const gratCell = d.gratificada === false ? '<span class="badge badge-blue" title="Cliente paga pelo serviço">Paga</span>' : dias === null ? '<span style="color:var(--text-muted)">—</span>'
         : `<span class="badge ${dias < 0 ? 'badge-danger' : dias <= 30 ? 'badge-warning' : 'badge-neutral'}" title="${dias < 0 ? 'Vencida há ' + (-dias) + ' dia(s)' : 'Faltam ' + dias + ' dia(s)'}">${fmtDataBR(d.data_fim_gratificacao)}</span>`;
