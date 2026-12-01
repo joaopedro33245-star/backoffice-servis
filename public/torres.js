@@ -19,7 +19,7 @@ function renderTorres() {
 
   // Charts
   const tSt = {}, tCid = {};
-  T.forEach(d => { const q = qtdTorres(d); tSt[d.status] = (tSt[d.status]||0)+q; tCid[d.cidade] = (tCid[d.cidade]||0)+q; });
+  T.forEach(d => { const q = qtdTorres(d); tSt[d.status] = (tSt[d.status]||0)+q; if (d.status !== 'A INSTALAR') tCid[d.cidade] = (tCid[d.cidade]||0)+q; });
   document.getElementById('torres-charts').innerHTML = `
     <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Torres por Status</div></div><div class="chart-card-badge">pipeline</div></div><div class="chart-card-body" id="tc-st"></div></div>
     <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Torres por Cidade</div></div><div class="chart-card-badge">top cidades</div></div><div class="chart-card-body" id="tc-cid"></div></div>`;
