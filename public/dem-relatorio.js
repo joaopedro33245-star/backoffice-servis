@@ -146,7 +146,15 @@
       <div class="card-b">
         ${lista.length ? lista.map(t => {
           const atraso = !t.feito && t.data < hoje ? `<span class="tag tag-late" title="Ficou pendente">desde ${fmtData(t.data)}</span>` : '';
-          return `<label class="chk${t.feito ? ' done' : ''}"><input type="checkbox" ${t.feito ? 'checked' : ''} ${pode ? '' : 'disabled'} onchange="Diario.marcar(${t.id}, this.checked)"><span>${esc(t.texto)}</span>${atraso}${pode ? `<button class="icon-btn" title="Excluir tarefa" onclick="event.preventDefault();Diario.excluirTarefa(${t.id})">✕</button>` : ''}</label>`;
+          const notas = Array.isArray(t.notas) ? t.notas : [];
+          const nCount = notas.length;
+          const ult = nCount ? notas[nCount - 1] : null;
+          const fmtTs = ts => (typeof fmtDataHora === 'function' ? fmtDataHora(ts) : String(ts).slice(0, 16).replace('T', ' '));
+          const linhas = nCount ? notas.map((n, idx) => `<div class="row" style="gap:6px;align-items:flex-start;font-size:12.5px;padding:3px 0;border-top:1px solid var(--linha,rgba(255,255,255,.07))"><span class="small muted" style="white-space:nowrap">${fmtTs(n.t)}</span><span style="flex:1">${esc(n.x)}</span>${pode ? `<button class="icon-btn" title="Excluir atualização" onclick="Diario.delNota(${t.id},${idx})">✕</button>` : ''}</div>`).join('') : '<div class="small muted" style="padding:3px 0">Nenhuma atualização ainda.</div>';
+          const addBox = pode ? `<div class="row" style="gap:6px;margin-top:6px"><input class="inp" id="td-nota-${t.id}" style="flex:1;font-size:13px" placeholder="Nova atualização... (Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();Diario.addNota(${t.id})}"><button class="btn btn-sm" onclick="Diario.addNota(${t.id})">Add</button></div>` : '';
+          const painel = `<div id="td-n-${t.id}" style="display:none;margin:0 0 10px 26px;padding:6px 10px;border:1px solid var(--linha,rgba(255,255,255,.08));border-radius:8px">${linhas}${addBox}</div>`;
+          const ultLinha = ult ? `<div class="small muted" style="margin:-2px 0 6px 26px">↳ ${esc(ult.x)}</div>` : '';
+          return `<div class="td-item"><label class="chk${t.feito ? ' done' : ''}"><input type="checkbox" ${t.feito ? 'checked' : ''} ${pode ? '' : 'disabled'} onchange="Diario.marcar(${t.id}, this.checked)"><span>${esc(t.texto)}</span>${atraso}<button class="icon-btn" title="Atualizações" onclick="event.preventDefault();Diario.toggleNotas(${t.id})">💬${nCount ? ' ' + nCount : ''}</button>${pode ? `<button class="icon-btn" title="Excluir tarefa" onclick="event.preventDefault();Diario.excluirTarefa(${t.id})">✕</button>` : ''}</label>${ultLinha}${painel}</div>`;
         }).join('') : `<div class="small muted" style="padding:4px 0 8px">Nenhuma tarefa ${R.dia >= hoje ? 'para este dia ainda' : 'neste dia'}.</div>`}
         ${pode ? `<div class="row" style="gap:8px;margin-top:10px"><input class="inp" id="td-txt" style="flex:1" placeholder="Nova tarefa${R.dia === hoje ? ' para hoje' : ''}... (Enter para adicionar)" onkeydown="if(event.key==='Enter'){event.preventDefault();Diario.addTarefa()}"><button class="btn btn-sm" onclick="Diario.addTarefa()">Adicionar</button></div>
         <div class="small muted" style="margin-top:6px">O que não for marcado continua aparecendo nos dias seguintes até ser concluído.</div>` : ''}
@@ -189,9 +197,30 @@
   (function esperarUsuario() { if (S.me && S.loadedAt) { contarPend(); setInterval(contarPend, 120000); } else setTimeout(esperarUsuario, 1500); })();
   try {
     if (typeof sb.channel === 'function') sb.channel('dem-todo').on('postgres_changes', { event: '*', schema: 'public', table: 'dem_daily_todo' }, () => {
-      clearTimeout(window.__tdT); window.__tdT = setTimeout(() => { contarPend(); if (App.page === 'diario' && !(($('td-txt') || {}).value || '').trim()) carregarTarefas(); }, 800);
+      clearTimeout(window.__tdT); window.__tdT = setTimeout(() => { contarPend(); if (App.page === 'diario' && !(($('td-txt') || {}).value || '').trim() && !(document.activeElement && (document.activeElement.id || '').indexOf('td-nota-') === 0)) carregarTarefas(); }, 800);
     }).subscribe();
   } catch (e) {}
 
-  window.Diario = { R, mudarDia, adicionar, editar, excluir, addTarefa, marcar, excluirTarefa, contarPend };
+  async function addNota(id) {
+    const el = $('td-nota-' + id); const txt = String((el || {}).value || '').trim();
+    if (txt.length < 2) { toast('Escreva a atualização.', 'bad'); return; }
+    try {
+      const row = (await q(sb.from('dem_daily_todo').select('notas').eq('id', id)))[0];
+      const notas = Array.isArray(row && row.notas) ? row.notas.slice() : [];
+      notas.push({ t: new Date().toISOString(), x: txt });
+      await q(sb.from('dem_daily_todo').update({ notas }).eq('id', id));
+    } catch (e) { toast(msgErro(e), 'bad'); return; }
+    await carregarTarefas(); const p = $('td-n-' + id); if (p) p.style.display = ''; const i = $('td-nota-' + id); if (i) i.focus();
+  }
+  async function delNota(id, idx) {
+    try {
+      const row = (await q(sb.from('dem_daily_todo').select('notas').eq('id', id)))[0];
+      const notas = Array.isArray(row && row.notas) ? row.notas.slice() : [];
+      notas.splice(idx, 1);
+      await q(sb.from('dem_daily_todo').update({ notas }).eq('id', id));
+    } catch (e) { toast(msgErro(e), 'bad'); return; }
+    await carregarTarefas(); const p = $('td-n-' + id); if (p) p.style.display = '';
+  }
+  function toggleNotas(id) { const p = $('td-n-' + id); if (!p) return; p.style.display = p.style.display === 'none' ? '' : 'none'; if (p.style.display === '') { const i = $('td-nota-' + id); if (i) i.focus(); } }
+  window.Diario = { R, mudarDia, adicionar, editar, excluir, addTarefa, marcar, excluirTarefa, contarPend, addNota, delNota, toggleNotas };
 })();
