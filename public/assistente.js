@@ -16,7 +16,7 @@
       ['status', 'Status', ['Pendente', 'Em análise', 'Aprovado', 'Negado', 'Concluído']], ['valor', 'Valor (R$)', 'number'], ['seguradora', 'Seguradora'],
       ['numero_sinistro', 'Nº sinistro / protocolo'], ['observacoes', 'Observações', 'area'], ['email_origem', 'E-mail de origem']] },
     torre: { nome: 'Nova torre', tabela: 'torres', campos: [
-      ['cliente', 'Cliente', 'text', true], ['cidade', 'Cidade'], ['status', 'Status', ['EM AUTORIZAÇÃO', 'AUTORIZADA', 'INSTALADA', 'NÃO AUTORIZADA', 'SEGUNDO PLANO', 'AVALIAR/AGUARDAR']],
+      ['cliente', 'Cliente', 'text', true], ['cidade', 'Cidade'], ['status', 'Status', ['EM AUTORIZAÇÃO', 'A INSTALAR', 'INSTALADA', 'NÃO AUTORIZADA', 'SEGUNDO PLANO', 'AVALIAR/AGUARDAR']],
       ['modelo', 'Modelo'], ['qtd_torres', 'Qtd. de torres', 'number'], ['cameras', 'Câmeras (total)', 'number'], ['forn_imagem', 'Fornecedor de imagem', [['Sigma Image', 'Sigma Image'], ['Monuv', 'Monuv'], ['', 'Nenhum']]], ['forn_ia', 'Fornecedor da IA', [['', 'Sem IA'], ['Segware', 'Segware'], ['Monuv', 'Monuv'], ['Octos', 'Octos']]], ['pago_forn', 'Pago ao fornecedor', 'number'], ['cobrado', 'Cobrado do cliente', 'number'],
       ['responsavel', 'Responsável'], ['data_fim_gratificacao', 'Fim da gratificação', 'date'], ['observacao', 'Observação', 'area']] },
     demanda: { nome: 'Nova demanda', tabela: 'dem_tasks', campos: [
