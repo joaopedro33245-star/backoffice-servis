@@ -27,7 +27,7 @@ function renderDashboard() {
   const ativosCli = IA.reduce((s,d) => s + d.ativos, 0);
   const camCli = IA.reduce((s,d) => s + d.cameras, 0);
   const instaladas = T.filter(d => d.status === 'INSTALADA').length;
-  const autorizadas = T.filter(d => d.status === 'AUTORIZADA').length;
+  const autorizadas = T.filter(d => d.status === 'A INSTALAR').length;
   const totalArm = ARM.reduce((s,d) => s + d.cadastrados, 0);
   const ativosArm = ARM.reduce((s,d) => s + d.ativos, 0);
   const margemArm = ARM.reduce((s,d) => s + Number(d.margem), 0);
@@ -103,7 +103,7 @@ function renderDashboard() {
   document.getElementById('dash-charts-2').innerHTML = `
     <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Funil de torres</div></div><div class="chart-card-badge">${T.length} torres</div></div><div class="chart-card-body" id="dchart-torres"></div></div>
     <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Armários — Margem por Filial</div></div><div class="chart-card-badge">${ARM.length} filiais</div></div><div class="chart-card-body" id="dchart-arm"></div></div>`;
-  const ordemFunil = ['EM AUTORIZAÇÃO','AUTORIZADA','INSTALADA'];
+  const ordemFunil = ['EM AUTORIZAÇÃO','A INSTALAR','INSTALADA'];
   hBar('dchart-torres', Object.entries(tSt).sort((a,b) => { const ia = ordemFunil.indexOf(a[0]), ib = ordemFunil.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }).map(([l,v]) => ({l,v,t:v+' torres'})), ['#8a9bb5','#eda100','#1abf8f']);
 
   // Arm margem custom chart
