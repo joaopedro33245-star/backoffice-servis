@@ -10,7 +10,7 @@
   const tag = (txt, cls) => `<span class="badge ${cls || 'badge-neutral'}">${esc(txt)}</span>`;
   const ok = (b, sim, nao) => b ? `<span class="pn-ok">✓ ${esc(sim || 'Sim')}</span>` : `<span class="pn-bad">✗ ${esc(nao || 'Não')}</span>`;
   const link = (url, txt) => url && /^https?:\/\//i.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(txt || 'Abrir')}</a>` : val(url);
-  const stTorre = s => s === 'INSTALADA' ? 'badge-success' : s === 'AUTORIZADA' ? 'badge-blue' : s === 'EM AUTORIZAÇÃO' ? 'badge-warning' : s === 'NÃO AUTORIZADA' ? 'badge-danger' : 'badge-neutral';
+  const stTorre = s => s === 'INSTALADA' ? 'badge-success' : s === 'A INSTALAR' ? 'badge-blue' : s === 'EM AUTORIZAÇÃO' ? 'badge-warning' : s === 'NÃO AUTORIZADA' ? 'badge-danger' : 'badge-neutral';
 
   function ultimoChecklist() { const ds = [...new Set((DATA.checklists || []).map(c => c.data_checklist).filter(Boolean))].sort(); return ds[ds.length - 1] || null; }
   const chkFalha = r => !(r.todas_gravando_dvr && r.central_alarme_comunicando);
@@ -20,7 +20,7 @@
     torres: {
       sec: 'torres', wrap: 'torres-table-wrap', kpis: 'torres-kpis', filters: 'torres-filters', edit: 'openTorreModal', del: 'deleteTorre', nome: 'torre',
       data: () => DATA.torres || [],
-      cards: [null, { l: 'Instaladas', f: d => d.status === 'INSTALADA' }, { l: 'Autorizadas', f: d => d.status === 'AUTORIZADA' }, { l: 'Em autorização', f: d => d.status === 'EM AUTORIZAÇÃO' }, null],
+      cards: [null, { l: 'Instaladas', f: d => d.status === 'INSTALADA' }, { l: 'A instalar', f: d => d.status === 'A INSTALAR' }, { l: 'Em autorização', f: d => d.status === 'EM AUTORIZAÇÃO' }, null],
       view: d => {
         const dias = diasAte(d.data_fim_gratificacao);
         const grat = dias === null ? '<span class="pn-muted">sem data</span>' : `${dt(d.data_fim_gratificacao)} ${tag(dias < 0 ? `vencida há ${-dias}d` : `faltam ${dias}d`, dias < 0 ? 'badge-danger' : dias <= 30 ? 'badge-warning' : 'badge-neutral')}`;
