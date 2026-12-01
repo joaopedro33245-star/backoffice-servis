@@ -120,7 +120,7 @@ function renderTorresDetalhe() {
   // ---- Instalações por mês (seção 6) ----
   const porMes = {}; T.forEach(d => { if (d.data_instalacao) { const m = d.data_instalacao.slice(0, 7); porMes[m] = (porMes[m] || 0) + qtdTorres(d); } });
   const mesesOrd = Object.keys(porMes).sort();
-  const semDataN = T.filter(d => !d.data_instalacao).length;
+  const semDataN = T.filter(d => d.status !== 'A INSTALAR' && !d.data_instalacao).length;
   const instalHtml = mesesOrd.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${mesesOrd.map(m => { const [y, mm] = m.split('-'); return `<span class="badge badge-neutral">${mm}/${y}: ${porMes[m]}</span>`; }).join('')}</div>${semDataN ? `<div style="font-size:12px;color:var(--text-muted);margin-top:6px">${semDataN} torre(s) ainda sem data de instalação.</div>` : ''}` : '<div style="color:var(--text-muted);font-size:13px">Nenhuma torre com data de instalação cadastrada ainda. Preencha no cadastro da torre.</div>';
 
   // ---- Comparativos (seção 9.5) ----
@@ -141,8 +141,8 @@ function renderTorresDetalhe() {
     ${secTitle('Por quantidade de câmeras')}${camHtml}
     ${secTitle('Comparativos')}${comparativoHtml}
     ${_fin.filial}
-    ${secTitle('Instalações por mês')}${instalHtml}
-    ${secTitle('Alertas gerenciais')}${alertasHtml}
+    ${(fA.st === 'A INSTALAR' || window.TOR_PAINEL_FILTRO === 'A instalar') ? '' : secTitle('Instalações por mês') + instalHtml}
+    ${(fA.st === 'A INSTALAR' || window.TOR_PAINEL_FILTRO === 'A instalar') ? '' : secTitle('Alertas gerenciais') + alertasHtml}
   </div></div>`;
   const _pc = document.getElementById('torres-por-cliente'); if (_pc) _pc.remove();
 }
