@@ -110,10 +110,11 @@ function renderTorresDetalhe() {
 
   // ---- Alertas gerenciais (seção 9.6) ----
   const alertas = [];
-  if (semLinha.length) alertas.push(`${semLinha.length} torre(s) sem linha de serviço no contrato`);
-  const gratCaro = gratis.filter(d => custosTorre(d).total >= 50).length; if (gratCaro) alertas.push(`${gratCaro} gratificada(s) com custo mensal acima de R$ 50`);
-  const recMenor = cobradas.filter(d => { const c = custosTorre(d); return c.receita && c.receita < c.total; }).length; if (recMenor) alertas.push(`${recMenor} cobrada(s) onde a mensalidade não cobre o custo`);
-  const semData = T.filter(d => !d.data_instalacao).length; if (semData) alertas.push(`${semData} torre(s) sem data de instalação`);
+  const _inst = T.filter(d => d.status === 'INSTALADA');
+  const _semLinhaI = _inst.filter(torreSemLinha).length; if (_semLinhaI) alertas.push(`${_semLinhaI} torre(s) sem linha de serviço no contrato`);
+  const gratCaro = _inst.filter(d => d.gratificada !== false && custosTorre(d).total >= 50).length; if (gratCaro) alertas.push(`${gratCaro} gratificada(s) com custo mensal acima de R$ 50`);
+  const recMenor = _inst.filter(d => d.gratificada === false && custosTorre(d).receita && custosTorre(d).receita < custosTorre(d).total).length; if (recMenor) alertas.push(`${recMenor} cobrada(s) onde a mensalidade não cobre o custo`);
+  const semData = _inst.filter(d => !d.data_instalacao).length; if (semData) alertas.push(`${semData} torre(s) sem data de instalação`);
   const alertasHtml = alertas.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${alertas.map(a => `<div style="display:flex;gap:8px;align-items:center;font-size:13px;padding:8px 10px;border:1px solid var(--warning);border-radius:8px;background:var(--warning-dim)"><span>⚠️</span><span>${a}</span></div>`).join('')}</div>` : '<div style="color:var(--text-muted);font-size:13px">Nenhum alerta. 🎉</div>';
 
   // ---- Instalações por mês (seção 6) ----
@@ -214,6 +215,10 @@ function renderTorresTable() {
   let filtered = T.filter(d => torreCasaFiltro(d, _f));
 
   document.getElementById('torres-filters').innerHTML = `
+    <select class="filter-select" onchange="window.TOR_FIN_FILIAL=this.value;torresRender()" title="Filtrar por filial">
+      <option value="">Todas as filiais</option>
+      ${(window.TOR_FIN_FILIAL_L || []).map(f => `<option value="${escAttr(f)}" ${(window.TOR_FIN_FILIAL||'')===f?'selected':''}>${f}</option>`).join('')}
+    </select>
     <select class="filter-select" data-filter="status" onchange="torresRender()">
       <option value="">Todos os Status</option>
       <option value="INSTALADA" ${st==='INSTALADA'?'selected':''}>Instalada</option>
