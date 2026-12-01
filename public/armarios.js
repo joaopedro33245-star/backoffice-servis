@@ -267,6 +267,7 @@ function openArmModal() {
   document.getElementById('arm-portas').value = '0';
   document.getElementById('arm-status').value = 'Ativo';
   document.getElementById('arm-grat').value = 'Não';
+  document.getElementById('arm-cobrando').checked = false;
   document.getElementById('arm-ordem-compra').value = '';
   document.getElementById('arm-numero-nf').value = '';
   document.getElementById('arm-pdf-nf').value = '';
@@ -303,6 +304,7 @@ function editArmDetail(id) {
   document.getElementById('arm-valor-cli').value = d.valor_cli || '';
   document.getElementById('arm-endereco').value = d.endereco || '';
   document.getElementById('arm-observacoes').value = d.observacoes || '';
+  document.getElementById('arm-cobrando').checked = !!d.cobrando;
 }
 
 async function deleteArmDetail(id) {
@@ -348,6 +350,7 @@ async function saveArmario() {
     margem: valorCli - custoForn,
     endereco: document.getElementById('arm-endereco').value.trim(),
     observacoes: document.getElementById('arm-observacoes').value.trim(),
+    cobrando: document.getElementById('arm-cobrando').checked,
   };
   let error;
   if (editingArmId) {
