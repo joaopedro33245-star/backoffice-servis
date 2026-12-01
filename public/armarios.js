@@ -1,6 +1,7 @@
 // ===== ARMARIOS =====
 let currentArmTab = 'geral';
 let armCobrancaFiltro = '';
+let armGratFiltro = '';
 function showArmTab(btn, tab) {
   document.querySelectorAll('#sec-armarios .tab-pill').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
@@ -35,14 +36,7 @@ function renderArmarios() {
   const receitaArm = ARM.reduce((s,d)=>s+d.valor_cli,0);
   const margemArm = ARM.reduce((s,d)=>s+d.margem,0);
 
-  document.getElementById('arm-kpis').innerHTML = `
-    <div class="kpi-card"><div class="kpi-card-stripe" style="background:#e87ba4"></div><div class="kpi-card-icon" style="background:rgba(232,123,164,0.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#e87ba4" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div><div class="kpi-label">Total Armários</div><div class="kpi-value" style="color:#e87ba4">${totalArm}</div><div class="kpi-sub">${ativosArm} ativos · ${inativosArm} inativos</div></div>
-    <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--accent)"></div><div class="kpi-card-icon" style="background:var(--accent-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="kpi-label">Gratificados</div><div class="kpi-value accent">${gratArm}</div><div class="kpi-sub">de ${totalArm} armários</div></div>
-    <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--warning)"></div><div class="kpi-card-icon" style="background:var(--warning-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="kpi-label">Custo Fornecedor</div><div class="kpi-value warning">R$ ${fmtK(custoArm)}</div></div>
-    <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--blue)"></div><div class="kpi-card-icon" style="background:var(--blue-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="kpi-label">Valor Cliente</div><div class="kpi-value blue">R$ ${fmtK(receitaArm)}</div></div>
-    <div class="kpi-card"><div class="kpi-card-stripe" style="background:${margemArm>=0?'var(--accent)':'var(--danger)'}"></div><div class="kpi-card-icon" style="background:${margemArm>=0?'var(--accent-dim)':'var(--danger-dim)'}"><svg viewBox="0 0 24 24" fill="none" stroke="${margemArm>=0?'var(--accent)':'var(--danger)'}" stroke-width="2"><path d="M12 2l10 18H2z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="16" r="0.5"/></svg></div><div class="kpi-label">Margem Total</div><div class="kpi-value ${margemArm>=0?'accent':'danger'}">${margemArm>=0?'':'-'}R$ ${fmtK(Math.abs(margemArm))}</div><div class="kpi-sub">${receitaArm>0?((margemArm/receitaArm)*100).toFixed(1):'0'}%</div></div>`;
-
-  // Charts
+  document.getElementById('arm-kpis').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px"><div style="border:1px solid var(--border);border-radius:14px;padding:18px 20px;background:var(--bg-card)"><div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px">Receita / mês</div><div style="font-size:30px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums">${fmtVal(receitaArm)}</div><div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">o que os clientes pagam</div></div><div style="border:1px solid var(--border);border-radius:14px;padding:18px 20px;background:var(--bg-card)"><div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px">Custo / mês</div><div style="font-size:30px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;color:var(--danger)">${fmtVal(custoArm)}</div><div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">fornecedores</div></div><div style="border:2px solid ${margemArm>=0?'var(--accent)':'var(--danger)'};border-radius:14px;padding:18px 20px;background:var(--bg-card)"><div style="font-size:12px;font-weight:700;color:${margemArm>=0?'var(--accent)':'var(--danger)'};text-transform:uppercase;letter-spacing:.4px">Lucro / mês</div><div style="font-size:34px;font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums;color:${margemArm>=0?'var(--accent)':'var(--danger)'}">${(margemArm<0?'−':'')+fmtVal(Math.abs(margemArm))}</div><div style="font-size:13px;color:var(--text-muted);margin-top:2px">${receitaArm?'margem de '+Math.round(margemArm/receitaArm*100)+'%':'sem receita'}</div></div></div><div style="font-size:11.5px;color:var(--text-muted);margin-top:14px">Clique para filtrar a tabela abaixo (clique de novo para limpar):</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><span class="badge ${(!armGratFiltro&&!armCobrancaFiltro)?'badge-blue':'badge-neutral'}" style="cursor:pointer" onclick="armQuickFilter('reset')" title="Ver todos">${totalArm} armários · ${ativosArm} ativos</span><span class="badge badge-warning" style="cursor:pointer${armGratFiltro==='Sim'?';outline:2px solid var(--primary);outline-offset:1px':''}" onclick="armQuickFilter('grat','Sim')">${gratArm} gratificados</span><span class="badge badge-blue" style="cursor:pointer${armGratFiltro==='Nao'?';outline:2px solid var(--primary);outline-offset:1px':''}" onclick="armQuickFilter('grat','Nao')">${totalArm-gratArm} pagos</span><span class="badge ${AD.filter(x=>x.cobrando).length?'badge-success':'badge-neutral'}" style="cursor:pointer${armCobrancaFiltro==='sim'?';outline:2px solid var(--primary);outline-offset:1px':''}" onclick="armQuickFilter('cob','sim')">${AD.filter(x=>x.cobrando).length} cobrando</span><span class="badge badge-warning" style="cursor:pointer${armCobrancaFiltro==='nao'?';outline:2px solid var(--primary);outline-offset:1px':''}" onclick="armQuickFilter('cob','nao')">${AD.filter(x=>!x.cobrando).length} sem cobrança</span></div>`;
   document.getElementById('arm-charts').innerHTML = `
     <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Margem por Filial</div></div></div><div class="chart-card-body" id="ac-mar"></div></div>
     <div class="chart-card"><div class="chart-card-header"><div><div class="chart-card-title">Status dos Armários</div></div></div><div class="chart-card-body" id="ac-st"></div></div>`;
@@ -117,6 +111,14 @@ function renderArmarios() {
 
   renderArmFinanceiro();
   renderArmDetail();
+}
+
+function armQuickFilter(dim, val) {
+  if (dim === 'reset') { armGratFiltro = ''; armCobrancaFiltro = ''; }
+  else if (dim === 'grat') { armGratFiltro = (armGratFiltro === val) ? '' : val; armCobrancaFiltro = ''; }
+  else if (dim === 'cob') { armCobrancaFiltro = (armCobrancaFiltro === val) ? '' : val; armGratFiltro = ''; }
+  renderArmarios();
+  const card = document.getElementById('arm-detail-card'); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 // ---- resultado financeiro dos armários (valores mensais) ----
@@ -202,6 +204,8 @@ function renderArmDetail() {
     if (status && d.status !== status) return false;
     if (armCobrancaFiltro === 'sim' && !d.cobrando) return false;
     if (armCobrancaFiltro === 'nao' && d.cobrando) return false;
+    if (armGratFiltro === 'Sim' && d.gratificacao !== 'Sim') return false;
+    if (armGratFiltro === 'Nao' && d.gratificacao === 'Sim') return false;
     if (armSearchVal) {
       const s = armSearchVal.toLowerCase();
       if (!(d.condominio||'').toLowerCase().includes(s) && !(d.endereco||'').toLowerCase().includes(s)) return false;
