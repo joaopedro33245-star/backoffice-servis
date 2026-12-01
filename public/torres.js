@@ -64,8 +64,8 @@ function renderTorresDetalhe() {
   const _fin = torresFinExtras();
   const _filiaisL = window.TOR_FIN_FILIAL_L || [];
   const fA = torresFiltroAtivo();
-  const T = torresFiltradas();
-  const Tbase = (DATA.torres || []).filter(d => !fA.filial || (d.filial || 'Sem filial') === fA.filial);
+  const T = torresFiltradas().filter(d => d.status === 'INSTALADA');
+  const Tbase = (DATA.torres || []).filter(d => d.status === 'INSTALADA' && (!fA.filial || (d.filial || 'Sem filial') === fA.filial));
   const filChips = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px">${['', ..._filiaisL].map((f, i) => `<button class="btn btn-sm ${(window.TOR_FIN_FILIAL || '') === f ? 'btn-accent' : 'btn-outline'}" onclick="window.TOR_FIN_FILIAL=${i ? `window.TOR_FIN_FILIAL_L[${i - 1}]` : "''"};torresRender()">${f || 'Todas as filiais'}</button>`).join('')}</div>`;
   const R = v => (v < 0 ? '−' : '') + fmtVal(Math.abs(v));
   const corV = v => v >= 0 ? 'var(--accent)' : 'var(--danger)';
