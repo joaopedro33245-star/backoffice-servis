@@ -208,7 +208,7 @@
       if (mostra) vis++;
     });
     const chip = $('kf-' + k);
-    if (chip) chip.innerHTML = regra ? `<span class="kf-chip">${esc(regra.l)} · ${vis} de ${tot}<button onclick="Painel.filtrar('${k}',null)" aria-label="Limpar filtro">✕</button></span>` : '';
+    if (chip) chip.innerHTML = regra ? `<span class="kf-chip">${esc(regra.l)} · ${vis}<button onclick="Painel.filtrar('${k}',null)" aria-label="Limpar filtro">✕</button></span>` : '';
     const ks = $(cfg.kpis);
     if (ks) [...ks.children].forEach((c, j) => c.classList.toggle('kpi-on', j === i));
   }
