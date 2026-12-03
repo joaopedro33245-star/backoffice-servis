@@ -67,7 +67,7 @@ const TABLE_KEYS = {
   armarios_resumo:'armResumo', armarios_detail:'armDetail', boletos:'boletos', clientes_ia_detail:'iaDetail',
   fornecedores_historico:'fornHistorico', demandas_equipe:'demandas', dem_tasks:'demTasks', condominios_portaria:'condominios',
   checklist_portaria:'checklists', solicitacoes_seguro:'seguros', cidades_filial:'cidadesFilial',
-  solicitacoes_vigilante:'vigilantes', torres_pendencias:'pendencias',
+  solicitacoes_vigilante:'vigilantes', torres_pendencias:'pendencias', sigma_image_detail:'sigmaImage',
 };
 // o que cada aba precisa para montar a tela
 const SECTION_TABLES = {
@@ -77,6 +77,7 @@ const SECTION_TABLES = {
   pendencias:   ['torres_pendencias'],
   clientes:     ['clientes_ia_detail','clientes_ia_filial','clientes_ia_provedor'],
   armarios:     ['armarios_resumo','armarios_detail'],
+  sigmaimage:   ['sigma_image_detail'],
   demandas:     ['demandas_equipe'],
   checklist:    ['checklist_portaria','condominios_portaria'],
   seguros:      ['solicitacoes_seguro','solicitacoes_vigilante'],
@@ -84,7 +85,7 @@ const SECTION_TABLES = {
 };
 const SECTION_RENDER = {
   dashboard: () => renderDashboard(), fornecedores: () => renderFornSection(), torres: () => renderTorres(),
-  clientes: () => renderIA(), armarios: () => renderArmarios(), demandas: () => renderDemandas(),
+  clientes: () => renderIA(), armarios: () => renderArmarios(), sigmaimage: () => renderSigmaImage(), demandas: () => renderDemandas(),
   checklist: () => renderChecklist(), seguros: () => { renderSeguros(); renderVigilantes(); }, config: () => {},
   pendencias: () => renderPendencias(),
 };
@@ -261,6 +262,7 @@ const titles = {
   pendencias: ['Relatório de Pendências','Registro de pendências por filial com evidência'],
   clientes: ['Clientes IA','Bonificação e inteligência artificial'],
   armarios: ['Armários','Controle de armários por filial'],
+  sigmaimage: ['Sigma Image','Clientes do Sigma Image'],
   demandas: ['Demandas','Acompanhamento de demandas da equipe'],
   checklist: ['Checklist Portaria','Verificacao semanal dos condominios'],
   seguros: ['Seguros','Solicitacoes de seguro'],
