@@ -78,6 +78,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
         <span>Clientes IA</span>
       </div>
+        <div class="nav-item" data-section="sigmaimage" onclick="showSection('sigmaimage')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>Sigma Image</span>
+      </div>
         <div class="nav-item" data-section="armarios" onclick="showSection('armarios')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
         <span>Armários</span><span class="nav-badge" id="badge-armarios"></span>
@@ -272,6 +276,20 @@
       <div id="ia-summary-breakdowns" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:22px"></div>
       <div class="filters" id="ia-filters" style="margin-bottom:12px"></div>
       <div class="card" id="ia-detail-table"></div>
+    </div>
+
+    <!-- ===== SIGMA IMAGE ===== -->
+    <div class="section" id="sec-sigmaimage">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+        <div style="font-size:13px;color:var(--text-muted)">Clientes do Sigma Image — monitoramento por imagem</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="exportSIExcel()" style="font-size:11px">Exportar Excel</button>
+          <button class="btn btn-accent" onclick="openSIModal()">+ Novo Cliente</button>
+        </div>
+      </div>
+      <div class="kpi-grid-dash" id="si-kpis"></div>
+      <div class="filters" id="si-filters" style="margin:16px 0 12px"></div>
+      <div class="card" id="si-table"></div>
     </div>
 
     <!-- ===== ARMARIOS ===== -->
@@ -821,6 +839,35 @@
 </div>
 
 <!-- Armario Modal -->
+<div class="modal-overlay" id="si-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Novo Cliente — Sigma Image</h3>
+      <button class="modal-close" onclick="closeSIModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Cliente</label><input class="form-input" id="si-nome" placeholder="Nome do cliente"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group"><label class="form-label">Filial</label><select class="form-input" id="si-filial"><option>Servis Ceará</option><option>Servis Amazonas</option><option>Servis Maranhão</option><option>Secopi Piauí</option><option>Sideraltech</option></select></div>
+        <div class="form-group"><label class="form-label">Status</label><select class="form-input" id="si-status"><option>Ativo</option><option>Inativo</option></select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group"><label class="form-label">Nº de câmeras / canais</label><input class="form-input" id="si-cameras" type="number" value="0"></div>
+        <div class="form-group"><label class="form-label">Servidor</label><input class="form-input" id="si-servidor" placeholder="Ex: SIGMA IMG 01"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group"><label class="form-label">Custo mensal (R$)</label><input class="form-input" id="si-custo" type="number" step="0.01" placeholder="0,00"></div>
+        <div class="form-group"><label class="form-label">Valor cobrado (R$)</label><input class="form-input" id="si-valor" type="number" step="0.01" placeholder="0,00"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Observações</label><textarea class="form-input" id="si-obs" rows="2" placeholder="Observações..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeSIModal()">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveSI()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="arm-modal">
   <div class="modal">
     <div class="modal-header">
@@ -1342,6 +1389,7 @@
 <script src="pendencias.js"></script>
 <script src="clientes-ia.js"></script>
 <script src="armarios.js"></script>
+<script src="sigma-image.js"></script>
 <script src="demandas.js"></script>
 <script src="checklist.js"></script>
 <script src="seguros.js"></script>
