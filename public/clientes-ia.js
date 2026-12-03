@@ -10,7 +10,7 @@ function showIATab(btn, tab) {
 let iaSearchVal = '', iaFilterFilial = '', iaFilterStatus = '', iaFilterBonif = '';
 function renderIA() {
   const ALL = DATA.iaDetail;
-  const tabFiltered = currentIATab === 'todos' ? ALL : ALL.filter(d => (d.provedor||'') === currentIATab);
+  const tabFiltered = currentIATab === 'todos' ? ALL : ALL.filter(d => { const p = (d.provedor || ''); return currentIATab === 'Monuv' ? p.indexOf('Monuv') === 0 : p === currentIATab; });
 
   // Apply search/filters
   let filtered = tabFiltered;
@@ -132,7 +132,7 @@ function renderIA() {
 
 function exportIAExcel() {
   const ALL = DATA.iaDetail;
-  const tabFiltered = currentIATab === 'todos' ? ALL : ALL.filter(d => (d.provedor||'') === currentIATab);
+  const tabFiltered = currentIATab === 'todos' ? ALL : ALL.filter(d => { const p = (d.provedor || ''); return currentIATab === 'Monuv' ? p.indexOf('Monuv') === 0 : p === currentIATab; });
   let rows = tabFiltered;
   if (iaSearchVal) rows = rows.filter(r => (r.nome_cliente||'').toLowerCase().includes(iaSearchVal.toLowerCase()));
   if (iaFilterFilial) rows = rows.filter(r => (r.filial||'') === iaFilterFilial);
