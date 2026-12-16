@@ -170,6 +170,7 @@ function openIAModal() {
   document.getElementById('iam-provedor').value = currentIATab !== 'todos' ? currentIATab : '';
   document.getElementById('iam-qtd').value = '0';
   document.getElementById('iam-camera-ia').value = '0';
+  setTimeout(function(){ try{ iamCalc(); }catch(e){} },0);
   document.getElementById('iam-servidor').value = '';
   document.getElementById('iam-status').value = 'Ativo';
   document.getElementById('iam-gratificacao').value = 'Não';
@@ -191,6 +192,7 @@ function editIADetail(id) {
   document.getElementById('iam-provedor').value = d.provedor || '';
   document.getElementById('iam-qtd').value = d.qtd_ia || '0';
   document.getElementById('iam-camera-ia').value = d.camera_com_ia || '0';
+  setTimeout(function(){ try{ iamCalc(); }catch(e){} },0);
   document.getElementById('iam-servidor').value = d.servidor || '';
   document.getElementById('iam-status').value = d.status || 'Ativo';
   document.getElementById('iam-gratificacao').value = d.gratificacao || 'Não';
@@ -244,3 +246,5 @@ async function deleteIADetail(id) {
   showToast('Excluido!');
 }
 
+
+function iamCalc(){ var cam=parseInt((document.getElementById('iam-camera-ia')||{}).value)||0; var cu=parseFloat((document.getElementById('iam-custo')||{}).value)||0; var pr=parseFloat((document.getElementById('iam-receita')||{}).value)||0; var br=function(v){ return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }; var cc=document.getElementById('iam-custo-calc'); if(cc) cc.textContent=cam+' câmera(s) × '+br(cu)+' = '+br(cam*cu); var rc=document.getElementById('iam-receita-calc'); if(rc) rc.textContent=cam+' câmera(s) × '+br(pr)+' = '+br(cam*pr); }
