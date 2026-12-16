@@ -812,7 +812,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Câmeras com IA</label>
-          <input class="form-input" id="iam-camera-ia" type="number" value="0">
+          <input class="form-input" id="iam-camera-ia" type="number" value="0" oninput="iamCalc()">
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
@@ -830,8 +830,8 @@
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-        <div class="form-group"><label class="form-label">Custo IA / câmera (R$)</label><input class="form-input" id="iam-custo" type="number" step="0.01" placeholder="0,00 por câmera"></div>
-        <div class="form-group"><label class="form-label">Preço IA / câmera (R$)</label><input class="form-input" id="iam-receita" type="number" step="0.01" placeholder="0,00 por câmera"></div>
+        <div class="form-group"><label class="form-label">Custo IA / câmera (R$)</label><input class="form-input" id="iam-custo" type="number" step="0.01" placeholder="0,00 por câmera" oninput="iamCalc()"><div id="iam-custo-calc" style="font-size:12px;color:var(--muted,#5d6b66);margin-top:4px"></div></div>
+        <div class="form-group"><label class="form-label">Preço IA / câmera (R$)</label><input class="form-input" id="iam-receita" type="number" step="0.01" placeholder="0,00 por câmera" oninput="iamCalc()"><div id="iam-receita-calc" style="font-size:12px;color:var(--muted,#5d6b66);margin-top:4px"></div></div>
       </div>
       <div class="form-group">
         <label class="form-label">Observações</label>
