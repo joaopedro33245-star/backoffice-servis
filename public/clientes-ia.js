@@ -41,7 +41,6 @@ function renderIA() {
   document.getElementById('ia-kpis').innerHTML = `
     <div class="kpi-card"><div class="kpi-card-stripe" style="background:#eb6834"></div><div class="kpi-card-icon" style="background:rgba(235,104,52,0.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#eb6834" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="kpi-label">Clientes</div><div class="kpi-value" style="color:#eb6834">${totalCli}</div><div class="kpi-sub"><span class="kpi-tag kpi-tag-up">${ativosCli} ativos</span> ${inativosCli} inativos</div></div>
     <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--blue)"></div><div class="kpi-card-icon" style="background:var(--blue-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><circle cx="12" cy="12" r="4"/></svg></div><div class="kpi-label">Câmeras com IA</div><div class="kpi-value blue">${totalCamIA}</div><div class="kpi-sub">${totalIA} IAs instaladas</div></div>
-    <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--accent)"></div><div class="kpi-card-icon" style="background:var(--accent-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="kpi-label">Bonif. Propria</div><div class="kpi-value accent">${bonifPropria}</div><div class="kpi-sub">Cruzada: ${bonifCruzada} · Sem IA: ${semIA}</div></div>
     <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--warning)"></div><div class="kpi-card-icon" style="background:var(--warning-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="kpi-label">Gratificacao</div><div class="kpi-value warning">${comGrat}</div><div class="kpi-sub">com gratif. · ${semGrat} sem</div></div>\n    <div class="kpi-card"><div class="kpi-card-stripe" style="background:#ef4444"></div><div class="kpi-card-icon" style="background:rgba(239,68,68,0.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="kpi-label">Custo IA / mês</div><div class="kpi-value" style="color:#ef4444">${iaFmtBRL(custoTotal)}</div><div class="kpi-sub">pago aos fornecedores · ativos</div></div>\n    <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--blue)"></div><div class="kpi-card-icon" style="background:var(--blue-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg></div><div class="kpi-label">Receita IA / mês</div><div class="kpi-value blue">${iaFmtBRL(receitaTotal)}</div><div class="kpi-sub">cobrado dos clientes · ativos</div></div>\n    <div class="kpi-card"><div class="kpi-card-stripe" style="background:var(--accent)"></div><div class="kpi-card-icon" style="background:var(--accent-dim)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 2v20M18 7H9a3 3 0 000 6h6a3 3 0 010 6H6"/></svg></div><div class="kpi-label">Ganho / mês</div><div class="kpi-value accent">${iaFmtBRL(ganhoTotal)}</div><div class="kpi-sub"><span class="kpi-tag ${ganhoTag}">margem ${margemPct}%</span></div></div>`;
 
   // Charts: IA by provedor and by filial
@@ -168,7 +167,6 @@ function openIAModal() {
   document.getElementById('iam-modalidade').value = 'Mensal';
   document.getElementById('iam-ia-instalada').value = 'Sim';
   document.getElementById('iam-provedor').value = currentIATab !== 'todos' ? currentIATab : '';
-  document.getElementById('iam-tipo-bonif').value = 'Própria';
   document.getElementById('iam-qtd').value = '0';
   document.getElementById('iam-camera-ia').value = '0';
   document.getElementById('iam-servidor').value = '';
@@ -190,7 +188,6 @@ function editIADetail(id) {
   document.getElementById('iam-modalidade').value = d.modalidade || 'Mensal';
   document.getElementById('iam-ia-instalada').value = d.ia_instalada || 'Sim';
   document.getElementById('iam-provedor').value = d.provedor_bonifica || d.provedor || '';
-  document.getElementById('iam-tipo-bonif').value = d.tipo_bonificacao || 'Própria';
   document.getElementById('iam-qtd').value = d.qtd_ia || '0';
   document.getElementById('iam-camera-ia').value = d.camera_com_ia || '0';
   document.getElementById('iam-servidor').value = d.servidor || '';
@@ -214,7 +211,6 @@ async function saveIA() {
     ia_instalada: document.getElementById('iam-ia-instalada').value,
     provedor_bonifica: document.getElementById('iam-provedor').value,
     provedor: document.getElementById('iam-provedor').value || 'Sem Provedor',
-    tipo_bonificacao: document.getElementById('iam-tipo-bonif').value,
     bonificacao: document.getElementById('iam-bonificacao').value,
     status: document.getElementById('iam-status').value,
     qtd_ia: parseInt(document.getElementById('iam-qtd').value) || 0,
