@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa das Torres — Servis</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+<style>
+  html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f1512;color:#eaf1ed}
+  #bar{position:fixed;top:0;left:0;right:0;height:54px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#161e1a;border-bottom:1px solid #26312c;z-index:1000;box-sizing:border-box}
+  #bar h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+  #bar .count{font-size:12px;color:#9bb0a8;margin-left:auto;text-align:right}
+  #map{position:absolute;top:54px;left:0;right:0;bottom:0}
+  .torre-pin{background:none;border:none}
+  .leaflet-popup-content{font-size:13px;line-height:1.35}
+  #legend{position:fixed;bottom:16px;left:16px;background:rgba(22,30,26,0.92);border:1px solid #26312c;border-radius:10px;padding:8px 12px;font-size:12px;z-index:1000;color:#cfe0d8}
+  #legend b{color:#eaf1ed}
+</style>
+</head>
+<body>
+<div id="bar"><h1>&#x1F5FC; Torres &mdash; Servis</h1><span class="count" id="count">carregando&hellip;</span></div>
+<div id="map"></div>
+<div id="legend"><b>Legenda</b> &middot; &#x1F5FC; torre (ponto exato) &middot; &#9679; cidade (agrupado)</div>
+<script>
+(async function(){
+  function stColor(st){ return st==="INSTALADA"?"#0f9d6b":(st==="A INSTALAR"?"#eb6834":"#3a6ea5"); }
+  function torreIcon(c){ return L.divIcon({className:"torre-pin",iconSize:[26,30],iconAnchor:[13,27],popupAnchor:[0,-24],html:'<svg width="26" height="30" viewBox="0 0 24 26" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="2.8" r="1.5" fill="'+c+'" stroke="none"/><path d="M12 3.4L7.5 23M12 3.4L16.5 23"/><path d="M9.6 13H14.4M8.8 17H15.2M8 21H16"/><path d="M15.8 5.2q2 1.6 0 4M8.2 5.2q-2 1.6 0 4"/></svg>'}); }
+  function norm(s){ s=(s||"").toUpperCase().trim(); var mp={"Á":"A","Â":"A","Ã":"A","À":"A","É":"E","Ê":"E","Í":"I","Ó":"O","Ô":"O","Õ":"O","Ú":"U","Ç":"C"}; var o=""; for(var i=0;i<s.length;i++){ o+=mp[s[i]]||s[i]; } return o; }
+  var cityC={"FORTALEZA":[-3.7319,-38.5267],"AQUIRAZ":[-3.9014,-38.3911],"TERESINA":[-5.0892,-42.8019],"SAO LUIS":[-2.5307,-44.3068],"MANAUS":[-3.1190,-60.0217],"RECIFE":[-8.0476,-34.8770],"SOBRAL":[-3.6880,-40.3497],"CAUCAIA":[-3.7360,-38.6530],"JUAZEIRO DO NORTE":[-7.2130,-39.3150]};
+  function parseLoc(s){ if(!s) return null; s=String(s).trim(); function pair(str){ var p=str.split(","); if(p.length>=2){ var a=parseFloat(p[0]),b=parseFloat(p[1]); if(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180) return [a,b]; } return null; } var d=pair(s); if(d) return d; var at=s.indexOf("@"); if(at>=0){ var d1=pair(s.slice(at+1).split("/")[0]); if(d1) return d1; } return null; }
+  function qtd(d){ return Math.max(1, Number(d.qtd_torres)||1); }
+  var map=L.map("map",{scrollWheelZoom:true}).setView([-5.5,-42],4);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(map);
+  var cfg=""; var files=["core.js","dashboard.js","clientes-ia.js","torres.js"];
+  for(var fi=0;fi<files.length;fi++){ try{ cfg+=await (await fetch("/"+files[fi]+"?cb="+Date.now())).text(); }catch(e){} }
+  var url=(cfg.match(/https:\/\/[a-z0-9]+\.supabase\.co/)||[])[0];
+  var key=(cfg.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)||[])[0];
+  if(!url||!key){ document.getElementById("count").textContent="erro ao conectar"; return; }
+  var sb=window.supabase.createClient(url,key);
+  var r=await sb.from("torres").select("filial,cidade,nome_fantasia,cliente,status,qtd_torres,localizacao,endereco");
+  var T=(r.data)||[];
+  var bounds=[]; var sem={}; var exatos=0;
+  T.forEach(function(d){ var ll=parseLoc(d.localizacao); if(ll){ exatos++; var m=L.marker(ll,{icon:torreIcon(stColor(d.status))}).addTo(map); m.bindPopup("<b>"+(d.nome_fantasia||d.cliente||"Torre")+"</b>"+(d.endereco?("<br><small>"+d.endereco+"</small>"):(d.cidade?("<br><small>"+d.cidade+"</small>"):""))); bounds.push(ll); } else { var k=norm(d.cidade); (sem[k]=sem[k]||[]).push(d); } });
+  Object.keys(sem).forEach(function(k){ var c=cityC[k]; if(!c) return; var arr=sem[k]; var q=arr.reduce(function(s,d){return s+qtd(d);},0); var rad=Math.min(26,8+Math.sqrt(q)*2.2); var m=L.circleMarker(c,{radius:rad,color:"#3a6ea5",fillColor:"#3a6ea5",fillOpacity:0.35,weight:2}).addTo(map); var nomes=arr.slice(0,12).map(function(d){return "&bull; "+(d.nome_fantasia||d.cliente||"-");}).join("<br>"); m.bindPopup("<b>"+(arr[0].cidade||k)+"</b> &mdash; "+q+" torre(s)<br><small>"+nomes+(arr.length>12?"<br>&hellip;":"")+"</small>"); bounds.push(c); });
+  if(bounds.length) map.fitBounds(bounds,{padding:[40,40],maxZoom:11});
+  document.getElementById("count").textContent = T.length+" torres · "+exatos+" com ponto exato";
+})();
+</script>
+</body>
+</html>
