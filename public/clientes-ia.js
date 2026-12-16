@@ -163,6 +163,7 @@ function openIAModal() {
   document.getElementById('ia-modal-title').textContent = 'Novo Registro IA';
   document.getElementById('ia-edit-id').value = '';
   document.getElementById('iam-nome').value = '';
+  document.getElementById('iam-chave-sigma').value = '';
   document.getElementById('iam-filial').value = 'FORTALEZA';
   document.getElementById('iam-modalidade').value = 'Mensal';
   document.getElementById('iam-ia-instalada').value = 'Sim';
@@ -184,10 +185,11 @@ function editIADetail(id) {
   document.getElementById('ia-modal-title').textContent = 'Editar Registro IA';
   document.getElementById('ia-edit-id').value = d.id;
   document.getElementById('iam-nome').value = d.nome_cliente || '';
+  document.getElementById('iam-chave-sigma').value = d.chave_sigma || '';
   document.getElementById('iam-filial').value = d.filial || 'FORTALEZA';
   document.getElementById('iam-modalidade').value = d.modalidade || 'Mensal';
   document.getElementById('iam-ia-instalada').value = d.ia_instalada || 'Sim';
-  document.getElementById('iam-provedor').value = d.provedor_bonifica || d.provedor || '';
+  document.getElementById('iam-provedor').value = d.provedor || '';
   document.getElementById('iam-qtd').value = d.qtd_ia || '0';
   document.getElementById('iam-camera-ia').value = d.camera_com_ia || '0';
   document.getElementById('iam-servidor').value = d.servidor || '';
@@ -206,10 +208,10 @@ async function saveIA() {
   if (!nome) { showToast('Preencha o nome do cliente', true); return; }
   const obj = {
     nome_cliente: nome,
+    chave_sigma: document.getElementById('iam-chave-sigma').value.trim() || null,
     filial: document.getElementById('iam-filial').value,
     modalidade: document.getElementById('iam-modalidade').value,
     ia_instalada: document.getElementById('iam-ia-instalada').value,
-    provedor_bonifica: document.getElementById('iam-provedor').value,
     provedor: document.getElementById('iam-provedor').value || 'Sem Provedor',
     bonificacao: document.getElementById('iam-bonificacao').value,
     status: document.getElementById('iam-status').value,
