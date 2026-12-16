@@ -171,7 +171,6 @@ function openIAModal() {
   document.getElementById('iam-tipo-bonif').value = 'Própria';
   document.getElementById('iam-qtd').value = '0';
   document.getElementById('iam-camera-ia').value = '0';
-  document.getElementById('iam-modelo-dvr').value = '';
   document.getElementById('iam-servidor').value = '';
   document.getElementById('iam-status').value = 'Ativo';
   document.getElementById('iam-gratificacao').value = 'Não';
@@ -194,12 +193,11 @@ function editIADetail(id) {
   document.getElementById('iam-tipo-bonif').value = d.tipo_bonificacao || 'Própria';
   document.getElementById('iam-qtd').value = d.qtd_ia || '0';
   document.getElementById('iam-camera-ia').value = d.camera_com_ia || '0';
-  document.getElementById('iam-modelo-dvr').value = d.modelo_dvr || '';
   document.getElementById('iam-servidor').value = d.servidor || '';
   document.getElementById('iam-status').value = d.status || 'Ativo';
   document.getElementById('iam-gratificacao').value = d.gratificacao || 'Não';
   document.getElementById('iam-bonificacao').value = d.bonificacao || 'Não';
-  document.getElementById('iam-custo').value = d.custo_mensal || '';
+  document.getElementById('iam-custo').value = (d.custo_ia_camera!=null && d.custo_ia_camera!=='') ? d.custo_ia_camera : ((Number(d.camera_com_ia)>0 && d.custo_mensal) ? (Number(d.custo_mensal)/Number(d.camera_com_ia)).toFixed(2) : (d.custo_mensal||''));
   document.getElementById('iam-receita').value = d.receita_mensal || '';
   document.getElementById('iam-observacoes').value = d.observacoes || '';
 }
@@ -221,10 +219,10 @@ async function saveIA() {
     status: document.getElementById('iam-status').value,
     qtd_ia: parseInt(document.getElementById('iam-qtd').value) || 0,
     camera_com_ia: parseInt(document.getElementById('iam-camera-ia').value) || 0,
-    modelo_dvr: document.getElementById('iam-modelo-dvr').value.trim(),
     servidor: document.getElementById('iam-servidor').value.trim(),
     gratificacao: document.getElementById('iam-gratificacao').value,
-    custo_mensal: parseFloat(document.getElementById('iam-custo').value) || 0,
+    custo_ia_camera: parseFloat(document.getElementById('iam-custo').value) || 0,
+    custo_mensal: (parseFloat(document.getElementById('iam-custo').value)||0) * (parseInt(document.getElementById('iam-camera-ia').value)||0),
     receita_mensal: parseFloat(document.getElementById('iam-receita').value) || 0,
     observacoes: document.getElementById('iam-observacoes').value.trim(),
   };
