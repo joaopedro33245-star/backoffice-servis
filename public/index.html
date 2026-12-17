@@ -13,6 +13,21 @@
 <link rel="stylesheet" href="tema.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style id="ia-3d">
+@keyframes ia-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#sec-clientes #ia-kpis .kpi-card,#sec-clientes #ia-charts .chart-card{border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 14px 30px -16px rgba(0,0,0,.6),0 3px 8px -3px rgba(0,0,0,.4);transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s;transform-style:preserve-3d}
+#sec-clientes #ia-kpis .kpi-card{animation:ia-rise .45s both}
+#sec-clientes #ia-kpis .kpi-card:nth-child(2){animation-delay:.06s}
+#sec-clientes #ia-kpis .kpi-card:nth-child(3){animation-delay:.12s}
+#sec-clientes #ia-kpis .kpi-card:nth-child(4){animation-delay:.18s}
+#sec-clientes #ia-kpis .kpi-card:nth-child(5){animation-delay:.24s}
+#sec-clientes #ia-kpis .kpi-card:nth-child(6){animation-delay:.3s}
+#sec-clientes #ia-kpis .kpi-card:hover{transform:perspective(900px) translateY(-5px) rotateX(3deg) scale(1.015);box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 26px 46px -18px rgba(0,0,0,.7),0 8px 16px -5px rgba(0,0,0,.5)}
+#sec-clientes #ia-charts .chart-card:hover{transform:translateY(-3px)}
+#sec-clientes #ia-kpis .kpi-card::after{content:"";position:absolute;left:0;right:0;top:0;height:44%;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0));pointer-events:none;border-radius:16px 16px 0 0}
+#sec-clientes #ia-kpis .kpi-value{text-shadow:0 2px 12px rgba(0,0,0,.35)}
+#sec-clientes #ia-charts rect{filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+</style>
 </head>
 <body>
 
