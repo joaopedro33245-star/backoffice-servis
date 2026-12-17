@@ -109,7 +109,7 @@ function renderIA() {
   document.getElementById('ia-detail-table').innerHTML = `
     <div class="card-header"><div class="card-title">Base Tratada — ${currentIATab==='todos'?'Todos os Provedores':currentIATab}</div></div>
     <div class="card-body"><div class="table-wrap" style="max-height:55vh;overflow-y:auto">
-      <table><thead><tr><th>ID</th><th>Nome do Cliente</th><th>Filial</th><th>Modalidade</th><th>IA Instalada</th>${currentIATab==='todos'?'<th>Provedor</th>':''}<th>Tipo Bonif.</th><th style="text-align:right">Qtd IA</th><th style="text-align:right">Cam. IA</th><th>Modelo DVR</th><th>Servidor</th><th>Status</th><th>Gratif.</th><th>Obs.</th><th>Ações</th></tr></thead>
+      <table><thead><tr><th>ID</th><th>Nome do Cliente</th><th style="text-align:right">Custo IA</th><th style="text-align:right">Cliente paga</th><th>Filial</th><th>Modalidade</th><th>IA Instalada</th>${currentIATab==='todos'?'<th>Provedor</th>':''}<th>Tipo Bonif.</th><th style="text-align:right">Qtd IA</th><th style="text-align:right">Cam. IA</th><th>Modelo DVR</th><th>Servidor</th><th>Status</th><th>Gratif.</th><th>Obs.</th><th>Ações</th></tr></thead>
       <tbody>${filtered.map(d => {
         const stBadge = d.status==='Ativo'?'badge-success':'badge-neutral';
         const bonifMap = {'Própria':'badge-warning','Cruzada':'badge-blue','Sem IA':'badge-neutral'};
@@ -117,7 +117,7 @@ function renderIA() {
         const gratBadge = d.gratificacao==='Sim'?'badge-success':'badge-neutral';
         return `<tr>
           <td style="color:var(--text-muted);font-size:11px">${d.id}</td>
-          <td>${d.nome_cliente||''}</td>
+          <td>${d.nome_cliente||''}</td><td style="text-align:right;color:#ef4444">R$ ${(Number(d.custo_mensal)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td style="text-align:right;color:#22c55e">R$ ${(Number(d.receita_mensal)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
           <td>${d.filial||''}</td>
           <td>${d.modalidade||''}</td>
           <td><span class="badge ${d.ia_instalada==='Sim'||!d.ia_instalada?'badge-success':'badge-neutral'}">${d.ia_instalada||'Sim'}</span></td>
