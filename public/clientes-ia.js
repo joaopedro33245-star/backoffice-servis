@@ -195,6 +195,7 @@ function openIAModal() {
   document.getElementById('iam-status').value = 'Ativo';
   document.getElementById('iam-gratificacao').value = 'Não';
   document.getElementById('iam-custo').value = '';
+  if(document.getElementById('iam-tipo')) document.getElementById('iam-tipo').value='';
   document.getElementById('iam-receita').value = '';
   document.getElementById('iam-observacoes').value = '';
 }
@@ -217,6 +218,7 @@ function editIADetail(id) {
   document.getElementById('iam-servidor').value = d.servidor || '';
   document.getElementById('iam-status').value = d.status || 'Ativo';
   document.getElementById('iam-gratificacao').value = d.gratificacao || 'Não';
+  (function(){ var s=document.getElementById('iam-tipo'); if(s){ s.value=''; var t=d.tipo_ia||''; for(var i=0;i<s.options.length;i++){ if(s.options[i].getAttribute('data-nome')===t){ s.selectedIndex=i; break; } } } })();
   document.getElementById('iam-custo').value = (d.custo_ia_camera!=null && d.custo_ia_camera!=='') ? d.custo_ia_camera : ((Number(d.camera_com_ia)>0 && d.custo_mensal) ? (Number(d.custo_mensal)/Number(d.camera_com_ia)).toFixed(2) : (d.custo_mensal||''));
   document.getElementById('iam-receita').value = (d.receita_ia_camera!=null && d.receita_ia_camera!=='') ? d.receita_ia_camera : ((Number(d.camera_com_ia)>0 && d.receita_mensal) ? (Number(d.receita_mensal)/Number(d.camera_com_ia)).toFixed(2) : (d.receita_mensal||''));
   document.getElementById('iam-observacoes').value = d.observacoes || '';
@@ -239,6 +241,7 @@ async function saveIA() {
     camera_com_ia: parseInt(document.getElementById('iam-camera-ia').value) || 0,
     servidor: document.getElementById('iam-servidor').value.trim(),
     gratificacao: document.getElementById('iam-gratificacao').value,
+    tipo_ia: (function(){ var s=document.getElementById('iam-tipo'); if(!s||s.selectedIndex<0) return ''; var o=s.options[s.selectedIndex]; return o?(o.getAttribute('data-nome')||''):''; })(),
     custo_ia_camera: parseFloat(document.getElementById('iam-custo').value) || 0,
     custo_mensal: (parseFloat(document.getElementById('iam-custo').value)||0) * (parseInt(document.getElementById('iam-camera-ia').value)||0),
     receita_ia_camera: parseFloat(document.getElementById('iam-receita').value) || 0,
@@ -269,4 +272,5 @@ async function deleteIADetail(id) {
 }
 
 
+function iamTipo(){ var sel=document.getElementById('iam-tipo'); if(!sel) return; if(sel.value!=='') document.getElementById('iam-custo').value=sel.value; if(typeof iamCalc==='function') iamCalc(); }
 function iamCalc(){ var cam=parseInt((document.getElementById('iam-camera-ia')||{}).value)||0; var cobv=(document.getElementById('iam-camera-cobrada')||{}).value; var cob=(cobv===''||cobv==null)?cam:(parseInt(cobv)||0); var cu=parseFloat((document.getElementById('iam-custo')||{}).value)||0; var pr=parseFloat((document.getElementById('iam-receita')||{}).value)||0; var br=function(v){ return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }; var cc=document.getElementById('iam-custo-calc'); if(cc) cc.textContent=cam+' câmera(s) × '+br(cu)+' = '+br(cam*cu); var rc=document.getElementById('iam-receita-calc'); if(rc) rc.textContent=cob+' câmera(s) × '+br(pr)+' = '+br(cob*pr); }
